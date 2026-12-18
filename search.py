@@ -87,17 +87,60 @@ def depthFirstSearch(problem: SearchProblem):
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    # Frontier is a stack (LIFO): the newest node is expanded first.
+    frontier = util.Stack()
+    frontier.push((problem.getStartState(), []))   # (state, actions to reach it)
+    explored = set()
+    while not frontier.isEmpty():
+        state, actions = frontier.pop()
+        if problem.isGoalState(state):              # goal test when popped
+            return actions
+        if state in explored:
+            continue
+        explored.add(state)
+        for successor, action, stepCost in problem.getSuccessors(state):
+            if successor not in explored:
+                frontier.push((successor, actions + [action]))
+    return []
 
 def breadthFirstSearch(problem: SearchProblem):
     """Search the shallowest nodes in the search tree first."""
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    # Frontier is a queue (FIFO): the oldest (shallowest) node is expanded first.
+    frontier = util.Queue()
+    frontier.push((problem.getStartState(), []))
+    explored = set()
+    while not frontier.isEmpty():
+        state, actions = frontier.pop()
+        if problem.isGoalState(state):
+            return actions
+        if state in explored:
+            continue
+        explored.add(state)
+        for successor, action, stepCost in problem.getSuccessors(state):
+            if successor not in explored:
+                frontier.push((successor, actions + [action]))
+    return []
 
 def uniformCostSearch(problem: SearchProblem):
     """Search the node of least total cost first."""
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    # Frontier is a priority queue ordered by g(n), the path cost so far.
+    frontier = util.PriorityQueue()
+    frontier.push((problem.getStartState(), [], 0), 0)   # (state, actions, g), priority g
+    explored = set()
+    while not frontier.isEmpty():
+        state, actions, g = frontier.pop()
+        if problem.isGoalState(state):                   # stop when goal is POPPED
+            return actions
+        if state in explored:
+            continue
+        explored.add(state)
+        for successor, action, stepCost in problem.getSuccessors(state):
+            if successor not in explored:
+                newG = g + stepCost
+                frontier.push((successor, actions + [action], newG), newG)
+    return []
 
 def nullHeuristic(state, problem=None):
     """
